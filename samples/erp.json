@@ -1,0 +1,17 @@
+[
+  {
+    "documento": " demo-001 ",
+    "baseImportacao": 1000,
+    "iiPago": 100
+  },
+  {
+    "documento": "DEMO-002",
+    "baseImportacao": 2100,
+    "iiPago": 195
+  },
+  {
+    "documento": "DEMO-004",
+    "baseImportacao": 4000,
+    "iiPago": 400
+  }
+]

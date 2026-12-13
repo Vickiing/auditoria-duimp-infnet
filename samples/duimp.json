@@ -1,0 +1,17 @@
+[
+  {
+    "referencia": "DEMO-001",
+    "valorAduaneiro": 1000,
+    "impostoImportacao": 100
+  },
+  {
+    "referencia": "DEMO-002",
+    "valorAduaneiro": 2000,
+    "impostoImportacao": 200
+  },
+  {
+    "referencia": "DEMO-003",
+    "valorAduaneiro": 3000,
+    "impostoImportacao": 300
+  }
+]
