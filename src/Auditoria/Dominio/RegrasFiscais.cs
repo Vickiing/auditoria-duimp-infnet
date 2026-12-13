@@ -13,7 +13,7 @@ public abstract class RegraMonetaria(string campo) : IRegraDeConferencia
         var lancado = Selecionar(registros.Lancamento.Valores);
         return declarado == lancado
             ? null
-            : new(registros.Declaracao.Referencia, campo, new(declarado, lancado));
+            : new(registros.Declaracao.Referencia, new(campo, new(declarado, lancado)));
     }
 
     protected abstract decimal Selecionar(ValoresFiscais valores);

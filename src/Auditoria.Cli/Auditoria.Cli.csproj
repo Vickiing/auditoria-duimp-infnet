@@ -1,4 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>
-  <ItemGroup><ProjectReference Include="../Auditoria/Auditoria.csproj" /></ItemGroup>
+  <ItemGroup><ProjectReference Include="../Auditoria/Auditoria.csproj" />
+    <ProjectReference Include="../Auditoria.Infraestrutura/Auditoria.Infraestrutura.csproj" />
+  </ItemGroup>
 </Project>

@@ -8,7 +8,13 @@ public sealed record DiferencaMonetaria(decimal Declarado, decimal Lancado)
     public decimal Delta => Lancado - Declarado;
 }
 
-public sealed record Divergencia(string Referencia, string Campo, DiferencaMonetaria? Diferenca);
+public sealed record CampoConferido(string Nome, DiferencaMonetaria? Diferenca);
+
+public sealed record Divergencia(string Referencia, CampoConferido CampoConferido)
+{
+    public string Campo => CampoConferido.Nome;
+    public DiferencaMonetaria? Diferenca => CampoConferido.Diferenca;
+}
 public sealed record LoteDeAuditoria(
     IReadOnlyList<RegistroFiscal> Declaracoes,
     IReadOnlyList<RegistroFiscal> Lancamentos);

@@ -9,6 +9,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Auditoria.Cli", "src\Audito
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Auditoria.Testes", "tests\Auditoria.Testes\Auditoria.Testes.csproj", "{82EDF442-E1B7-48F2-8130-EBC8B8BF634C}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Auditoria.Infraestrutura", "src\Auditoria.Infraestrutura\Auditoria.Infraestrutura.csproj", "{B039169E-B3B7-4410-98AE-978660E1D4DB}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -55,6 +57,18 @@ Global
 		{82EDF442-E1B7-48F2-8130-EBC8B8BF634C}.Release|x64.Build.0 = Release|Any CPU
 		{82EDF442-E1B7-48F2-8130-EBC8B8BF634C}.Release|x86.ActiveCfg = Release|Any CPU
 		{82EDF442-E1B7-48F2-8130-EBC8B8BF634C}.Release|x86.Build.0 = Release|Any CPU
+		{B039169E-B3B7-4410-98AE-978660E1D4DB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B039169E-B3B7-4410-98AE-978660E1D4DB}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B039169E-B3B7-4410-98AE-978660E1D4DB}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{B039169E-B3B7-4410-98AE-978660E1D4DB}.Debug|x64.Build.0 = Debug|Any CPU
+		{B039169E-B3B7-4410-98AE-978660E1D4DB}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{B039169E-B3B7-4410-98AE-978660E1D4DB}.Debug|x86.Build.0 = Debug|Any CPU
+		{B039169E-B3B7-4410-98AE-978660E1D4DB}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B039169E-B3B7-4410-98AE-978660E1D4DB}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B039169E-B3B7-4410-98AE-978660E1D4DB}.Release|x64.ActiveCfg = Release|Any CPU
+		{B039169E-B3B7-4410-98AE-978660E1D4DB}.Release|x64.Build.0 = Release|Any CPU
+		{B039169E-B3B7-4410-98AE-978660E1D4DB}.Release|x86.ActiveCfg = Release|Any CPU
+		{B039169E-B3B7-4410-98AE-978660E1D4DB}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

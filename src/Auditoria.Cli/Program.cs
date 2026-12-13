@@ -11,13 +11,15 @@ internal static class Programa
     {
         try
         {
-            var entrada = EntradaCli.Ler(argumentos);
+            using var clienteHttp = new HttpClient { Timeout = TimeSpan.FromSeconds(10) };
+            var entrada = EntradaCli.Ler(argumentos, clienteHttp);
             var resultado = Executar(entrada);
             RelatorioConsole.Exibir(resultado);
             return 0;
         }
         catch (Exception erro) when (erro is ArgumentException or IOException or
-            InvalidDataException or UnauthorizedAccessException or JsonException)
+            InvalidDataException or UnauthorizedAccessException or JsonException or
+            HttpRequestException or OperationCanceledException)
         {
             Console.Error.WriteLine(erro.Message);
             return 2;
@@ -26,24 +28,27 @@ internal static class Programa
 
     private static ResultadoAuditoria Executar(EntradaCli entrada)
     {
-        var lote = new LoteDeAuditoria(entrada.Fontes.CriarFonteDuimp().Ler(entrada.Duimp),
-            entrada.Fontes.CriarFonteErp().Ler(entrada.Erp));
+        var lote = new LoteDeAuditoria(entrada.Fontes.CriarFonteDuimp().Ler(entrada.Caminhos.Duimp),
+            entrada.Fontes.CriarFonteErp().Ler(entrada.Caminhos.Erp));
         IRegraDeConferencia[] regras = [new ConferenciaValorAduaneiro(), new ConferenciaImpostoImportacao()];
         return new AuditarImportacoes(regras).Executar(lote);
     }
 }
 
-internal sealed record EntradaCli(IFabricaDeFontes Fontes, string Duimp, string Erp)
-{
-    public static EntradaCli Ler(string[] argumentos) => argumentos is [var formato, var duimp, var erp]
-        ? new(EscolherFormato(formato), duimp, erp)
-        : throw new ArgumentException("Uso: Auditoria.Cli <json|csv> <ficheiro-duimp> <ficheiro-erp>");
+internal sealed record CaminhosDaAuditoria(string Duimp, string Erp);
 
-    private static IFabricaDeFontes EscolherFormato(string formato) => formato.ToLowerInvariant() switch
+internal sealed record EntradaCli(IFabricaDeFontes Fontes, CaminhosDaAuditoria Caminhos)
+{
+    public static EntradaCli Ler(string[] argumentos, HttpClient clienteHttp) => argumentos is [var formato, var duimp, var erp]
+        ? new(EscolherFormato(formato, clienteHttp), new(duimp, erp))
+        : throw new ArgumentException("Uso: Auditoria.Cli <json|csv|api> <arquivo-duimp> <arquivo-ou-url-erp>");
+
+    private static IFabricaDeFontes EscolherFormato(string formato, HttpClient clienteHttp) => formato.ToLowerInvariant() switch
     {
         "json" => new FabricaJson(),
         "csv" => new FabricaCsv(),
-        _ => throw new ArgumentException("Formato inválido. Use json ou csv.")
+        "api" => new FabricaErpHttp(clienteHttp),
+        _ => throw new ArgumentException("Formato inválido. Use json, csv ou api.")
     };
 }
 

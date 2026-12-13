@@ -1,3 +1,4 @@
+using System.Net;
 using Auditoria.Aplicacao;
 using Auditoria.Dominio;
 using Auditoria.Entradas;
@@ -5,7 +6,8 @@ using Auditoria.Entradas;
 var testes = new Action[]
 {
     AuditaDivergencias, ConfereSemDiferencas, RejeitaDuplicados, NormalizaErp,
-    EquivalenciaDeFormatos, RejeitaValoresInvalidos, AceitaNovaRegra
+    EquivalenciaDeFormatos, RejeitaValoresInvalidos, AceitaNovaRegra,
+    IntegraErpHttp, RejeitaErroDaApi
 };
 var falhas = 0;
 foreach (var teste in testes)
@@ -79,6 +81,29 @@ static void AceitaNovaRegra()
     Igual("Regra de teste", auditor.Executar(new(registros, registros)).Divergencias.Single().Campo);
 }
 
+static void IntegraErpHttp()
+{
+    using var simulador = new ApiErpSimulada(HttpStatusCode.OK, File.ReadAllText("samples/erp.json"));
+    using var cliente = new HttpClient(simulador);
+    var fabrica = new FabricaErpHttp(cliente);
+    var declara = fabrica.CriarFonteDuimp().Ler("samples/duimp.json");
+    var lanca = fabrica.CriarFonteErp().Ler("https://erp.example.test/importacoes");
+    var resultado = Auditor().Executar(new(declara, lanca));
+    Igual(HttpMethod.Get, simulador.Metodo);
+    Igual("/importacoes", simulador.Caminho);
+    Igual(true, Auditar(new FabricaJson(), "json").Divergencias.SequenceEqual(resultado.Divergencias));
+}
+
+static void RejeitaErroDaApi()
+{
+    using var simulador = new ApiErpSimulada(HttpStatusCode.ServiceUnavailable, "Indisponível");
+    using var cliente = new HttpClient(simulador);
+    var fonte = new FabricaErpHttp(cliente).CriarFonteErp();
+    try { fonte.Ler("https://erp.example.test/importacoes"); }
+    catch (HttpRequestException erro) { Igual(HttpStatusCode.ServiceUnavailable, erro.StatusCode); return; }
+    throw new Exception("Esperava erro HTTP 503.");
+}
+
 static ResultadoAuditoria Auditar(IFabricaDeFontes fabrica, string extensao)
 {
     var declaracoes = fabrica.CriarFonteDuimp().Ler($"samples/duimp.{extensao}");
@@ -105,5 +130,19 @@ static void Igual<T>(T esperado, T obtido)
 sealed class RegraDeTeste : IRegraDeConferencia
 {
     public Divergencia Conferir(ParDeRegistros registros) =>
-        new(registros.Declaracao.Referencia, "Regra de teste", null);
+        new(registros.Declaracao.Referencia, new("Regra de teste", null));
+}
+
+sealed class ApiErpSimulada(HttpStatusCode status, string corpo) : HttpMessageHandler
+{
+    public HttpMethod? Metodo { get; private set; }
+    public string? Caminho { get; private set; }
+
+    protected override Task<HttpResponseMessage> SendAsync(
+        HttpRequestMessage requisicao, CancellationToken cancelamento)
+    {
+        Metodo = requisicao.Method;
+        Caminho = requisicao.RequestUri?.AbsolutePath;
+        return Task.FromResult(new HttpResponseMessage(status) { Content = new StringContent(corpo) });
+    }
 }

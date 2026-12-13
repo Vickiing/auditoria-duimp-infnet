@@ -1,16 +1,7 @@
+using Auditoria.Aplicacao.Portas;
 using Auditoria.Dominio;
 
 namespace Auditoria.Entradas;
-
-public interface IFonteDuimp
-{
-    IReadOnlyList<RegistroFiscal> Ler(string caminho);
-}
-
-public interface IFonteErp
-{
-    IReadOnlyList<RegistroFiscal> Ler(string caminho);
-}
 
 public interface IFabricaDeFontes
 {
@@ -23,7 +14,7 @@ internal interface ILeitorDeExportacao
     IReadOnlyList<LinhaExportada> Ler(string caminho);
 }
 
-internal sealed record LinhaExportada(string Identificador, decimal Base, decimal Tributo);
+internal sealed record LinhaExportada(string Identificador, ValoresFiscais Valores);
 
 internal static class RegistroExportado
 {
@@ -31,8 +22,8 @@ internal static class RegistroExportado
     {
         if (string.IsNullOrWhiteSpace(linha.Identificador))
             throw new InvalidDataException("Referência vazia.");
-        if (linha.Base < 0 || linha.Tributo < 0)
+        if (linha.Valores.ValorAduaneiro < 0 || linha.Valores.ImpostoImportacao < 0)
             throw new InvalidDataException($"Valor negativo em {linha.Identificador}.");
-        return new(linha.Identificador.Trim().ToUpperInvariant(), new(linha.Base, linha.Tributo));
+        return new(linha.Identificador.Trim().ToUpperInvariant(), linha.Valores);
     }
 }
